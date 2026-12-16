@@ -1,0 +1,45 @@
+name: build
+on:
+  push: { branches: [main], tags: ["v*"] }
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: ./windows/build.ps1
+      - name: 시험 소리를 변조
+        shell: pwsh
+        run: |
+          python tests/parity.py make in.wav
+          Start-Process -Wait windows/dist/VoiceMask.exe -ArgumentList '--wav in.wav win-low.wav 0.61 0.69'
+          Start-Process -Wait windows/dist/VoiceMask.exe -ArgumentList '--wav in.wav win-high.wav 1.85 1.62'
+          python tests/parity.py pitch in.wav win-low.wav 0.61
+          if ($LASTEXITCODE) { exit 1 }
+          python tests/parity.py pitch in.wav win-high.wav 1.85
+          if ($LASTEXITCODE) { exit 1 }
+          Get-FileHash windows/dist/VoiceMask.exe -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-exe, path: windows/dist/VoiceMask.exe, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-wav, path: "win-*.wav", if-no-files-found: error }
+  mac:
+    needs: windows
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: windows-wav }
+      - run: mac/scripts/build-app.sh
+      - name: 윈도판과 같은 소리인지 대조
+        run: |
+          python3 tests/parity.py make in.wav
+          APP="mac/build/목소리 변조.app/Contents/MacOS/VoiceMask"
+          "$APP" --wav in.wav mac-low.wav 0.61 0.69
+          "$APP" --wav in.wav mac-high.wav 1.85 1.62
+          python3 tests/parity.py compare win-low.wav mac-low.wav
+          python3 tests/parity.py compare win-high.wav mac-high.wav
