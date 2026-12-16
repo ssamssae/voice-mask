@@ -179,6 +179,7 @@ if args.count == 5, args[0] == "--wav", let pitch = Double(args[3]), let formant
         app.setActivationPolicy(.regular)
         app.mainMenu = menu()
         app.delegate = delegate
-        app.run()
+        // NSApplication 은 delegate 를 약하게만 쥔다 — 붙들지 않으면 곧 사라져, 창을 닫아도 앱이 안 꺼지고 마이크가 계속 켜져 있다
+        withExtendedLifetime(delegate) { app.run() }
     }
 }
