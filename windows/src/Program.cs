@@ -14,8 +14,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("VoiceMask")]
 [assembly: AssemblyCompany("Minus Beta Studio")]
 [assembly: AssemblyCopyright("MIT License, Kang Daejong")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
 
 public static class Lang
 {
@@ -48,7 +48,7 @@ public class MainForm : Form
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         Font = new Font("Malgun Gothic", 11);
         AutoScaleMode = AutoScaleMode.None;
-        ClientSize = new Size(420, 300);
+        ClientSize = new Size(420, 336);
         FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
 
@@ -68,8 +68,9 @@ public class MainForm : Form
         Controls.Add(ear);
         AddBar(Lang.S("마이크", "Mic"), micBar, 124);
         AddBar(Lang.S("변조 뒤", "Output"), outBar, 150);
-        status.SetBounds(15, 186, 395, 48); Controls.Add(status);
-        hint.SetBounds(15, 238, 395, 56); Controls.Add(hint);
+        // 마이크 이름이 길면 셋째·넷째 줄까지 간다. 그보다 길면 끝을 …로 줄인다.
+        status.SetBounds(15, 186, 395, 84); status.AutoEllipsis = true; Controls.Add(status);
+        hint.SetBounds(15, 274, 395, 56); Controls.Add(hint);
         hint.LinkClicked += delegate { if (hintUrl != null) try { Process.Start(hintUrl); } catch { } };
 
         try { picked = int.Parse(File.ReadAllText(SavePath)); } catch { }
